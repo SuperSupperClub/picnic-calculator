@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Event Price Calculator</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:20px}
+    table{border-collapse:collapse;width:100%;max-width:700px}
+    th,td{padding:8px;border:1px solid #ddd;text-align:left}
+    th{background:#f7f7f7}
+    input[type=number]{width:80px;padding:6px}
+    .right{text-align:right}
+    .total-row th{font-weight:700}
+    .grand{font-weight:700;font-size:1.1rem}
+    button{margin-top:12px;padding:8px 12px}
+  </style>
+</head>
+<body>
+  <h2>Event Price Calculator</h2>
+  <p>Enter quantities; totals update automatically.</p>
+
+  <table id="calc">
+    <thead>
+      <tr><th>Category</th><th>Price (£)</th><th>Quantity</th><th class="right">Total (£)</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>New joiner</td>
+        <td><span class="price">40</span></td>
+        <td><input type="number" min="0" step="1" value="0" data-price="40"></td>
+        <td class="right line-total">£0.00</td>
+      </tr>
+      <tr>
+        <td>Alumni</td>
+        <td><span class="price">20</span></td>
+        <td><input type="number" min="0" step="1" value="0" data-price="20"></td>
+        <td class="right line-total">£0.00</td>
+      </tr>
+      <tr>
+        <td>Partner</td>
+        <td><span class="price">20</span></td>
+        <td><input type="number" min="0" step="1" value="0" data-price="20"></td>
+        <td class="right line-total">£0.00</td>
+      </tr>
+      <tr>
+        <td>Kid(s) 5 and over</td>
+        <td><span class="price">10</span></td>
+        <td><input type="number" min="0" step="1" value="0" data-price="10"></td>
+        <td class="right line-total">£0.00</td>
+      </tr>
+      <tr>
+        <td>Kid(s) under 5</td>
+        <td><span class="price">0</span></td>
+        <td><input type="number" min="0" step="1" value="0" data-price="0"></td>
+        <td class="right line-total">£0.00</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <th colspan="3" class="right">Total to transfer</th>
+        <th class="right grand" id="grandTotal">£0.00</th>
+      </tr>
+    </tfoot>
+  </table>
+
+  <button id="resetBtn">Reset quantities</button>
+
+  <script>
+    const inputs = document.querySelectorAll('input[type=number]');
+    const lineTotals = document.querySelectorAll('.line-total');
+    const grand = document.getElementById('grandTotal');
+
+    function formatCurrency(n){ return '£' + n.toFixed(2); }
+
+    function recalc(){
+      let sum = 0;
+      inputs.forEach((inp, i) => {
+        const price = Number(inp.dataset.price) || 0;
+        const qty = Math.max(0, Math.floor(Number(inp.value) || 0));
+        inp.value = qty;
+        const line = price * qty;
+        lineTotals[i].textContent = formatCurrency(line);
+        sum += line;
+      });
+      grand.textContent = formatCurrency(sum);
+    }
+
+    inputs.forEach(inp => inp.addEventListener('input', recalc));
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      inputs.forEach(i => i.value = 0);
+      recalc();
+    });
+
+    // initial calc
+    recalc();
+  </script>
+</body>
+</html>
