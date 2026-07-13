@@ -2,74 +2,140 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Event Price Calculator</title>
+  <title>Super Supper — Event Price Calculator</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <style>
-    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:20px}
-    table{border-collapse:collapse;width:100%;max-width:700px}
-    th,td{padding:8px;border:1px solid #ddd;text-align:left}
-    th{background:#f7f7f7}
-    input[type=number]{width:80px;padding:6px}
-    .right{text-align:right}
-    .total-row th{font-weight:700}
-    .grand{font-weight:700;font-size:1.1rem}
-    button{margin-top:12px;padding:8px 12px}
+    :root{
+      --gold-dark:#cfa228; /* primary accent */
+      --gold:#e1b400;     /* secondary accent */
+      --light:#d0d0d0;
+      --mid:#797979;
+      --dark:#4d4d4d;
+      --near-black:#1d1b1b;
+      --bg:#0f1112;
+      --card:#121416;
+    }
+    html,body{height:100%}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;color:var(--light);background:linear-gradient(180deg,#0b0c0d 0%, #111315 60%);margin:0;display:flex;align-items:flex-start;justify-content:center;padding:28px}
+    .wrap{width:100%;max-width:880px}
+
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    .logo{width:88px;height:88px;border-radius:50%;overflow:hidden;flex:0 0 88px;box-shadow:0 4px 18px rgba(0,0,0,0.6);background:linear-gradient(180deg,var(--near-black),#111)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .hdr-text{display:flex;flex-direction:column}
+    .title{font-size:1.5rem;color:var(--gold);margin:0 0 4px 0}
+    .subtitle{color:var(--light);opacity:0.95;margin:0}
+    .event-meta{margin-top:10px;color:var(--mid);font-size:0.95rem}
+
+    main{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.15));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+
+    table{border-collapse:collapse;width:100%;max-width:780px;background:transparent}
+    th,td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:left}
+    thead th{color:var(--light);font-weight:600;background:transparent}
+    td.price{color:var(--gold)}
+    td.qty input{width:84px;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--light)}
+    td.right{text-align:right}
+    .line-total{font-weight:600;color:var(--light)}
+
+    tfoot .grand{font-weight:800;color:var(--gold);font-size:1.15rem;padding-top:8px}
+
+    .bank{margin-top:16px;padding:12px;border-radius:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.12));border:1px solid rgba(255,255,255,0.03)}
+    .bank h4{margin:0 0 6px 0;color:var(--gold-dark)}
+    .bank p{margin:0;color:var(--light)}
+    .muted{color:var(--mid);font-size:0.95rem}
+
+    .actions{display:flex;gap:8px;align-items:center;margin-top:14px}
+    button{background:var(--gold);border:0;color:#111;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--light)}
+
+    @media (max-width:600px){
+      header{flex-direction:row;gap:12px}
+      .hdr-text{margin-left:4px}
+      .logo{width:64px;height:64px}
+    }
   </style>
 </head>
 <body>
-  <h2>Event Price Calculator</h2>
-  <p>Enter quantities; totals update automatically.</p>
+  <div class="wrap">
+    <header>
+      <div class="logo">
+        <!-- Place the logo image file at ./logo.png for this to appear -->
+        <img src="logo.png" alt="Super Supper logo">
+      </div>
+      <div class="hdr-text">
+        <h1 class="title">Super Supper — Picnic</h1>
+        <div class="subtitle">Community supper & social</div>
+        <div class="event-meta">6:00 PM — 5 August 2026 · Please pay in advance using the bank details below</div>
+      </div>
+    </header>
 
-  <table id="calc">
-    <thead>
-      <tr><th>Category</th><th>Price (£)</th><th>Quantity</th><th class="right">Total (£)</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>New joiner</td>
-        <td><span class="price">40</span></td>
-        <td><input type="number" min="0" step="1" value="0" data-price="40"></td>
-        <td class="right line-total">£0.00</td>
-      </tr>
-      <tr>
-        <td>Alumni</td>
-        <td><span class="price">20</span></td>
-        <td><input type="number" min="0" step="1" value="0" data-price="20"></td>
-        <td class="right line-total">£0.00</td>
-      </tr>
-      <tr>
-        <td>Partner</td>
-        <td><span class="price">20</span></td>
-        <td><input type="number" min="0" step="1" value="0" data-price="20"></td>
-        <td class="right line-total">£0.00</td>
-      </tr>
-      <tr>
-        <td>Kid(s) 5 and over</td>
-        <td><span class="price">10</span></td>
-        <td><input type="number" min="0" step="1" value="0" data-price="10"></td>
-        <td class="right line-total">£0.00</td>
-      </tr>
-      <tr>
-        <td>Kid(s) under 5</td>
-        <td><span class="price">0</span></td>
-        <td><input type="number" min="0" step="1" value="0" data-price="0"></td>
-        <td class="right line-total">£0.00</td>
-      </tr>
-    </tbody>
-    <tfoot>
-      <tr class="total-row">
-        <th colspan="3" class="right">Total to transfer</th>
-        <th class="right grand" id="grandTotal">£0.00</th>
-      </tr>
-    </tfoot>
-  </table>
+    <main>
+      <p class="muted">Enter quantities for each category. Totals update automatically. All amounts in GBP.</p>
 
-  <button id="resetBtn">Reset quantities</button>
+      <table id="calc">
+        <thead>
+          <tr><th>Category</th><th>Price</th><th>Quantity</th><th class="right">Total</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>New joiner</td>
+            <td class="price">£40</td>
+            <td class="qty"><input type="number" min="0" step="1" value="0" data-price="40"></td>
+            <td class="right line-total">£0.00</td>
+          </tr>
+          <tr>
+            <td>Alumni</td>
+            <td class="price">£20</td>
+            <td class="qty"><input type="number" min="0" step="1" value="0" data-price="20"></td>
+            <td class="right line-total">£0.00</td>
+          </tr>
+          <tr>
+            <td>Partner</td>
+            <td class="price">£20</td>
+            <td class="qty"><input type="number" min="0" step="1" value="0" data-price="20"></td>
+            <td class="right line-total">£0.00</td>
+          </tr>
+          <tr>
+            <td>Kid(s) 5 and over</td>
+            <td class="price">£10</td>
+            <td class="qty"><input type="number" min="0" step="1" value="0" data-price="10"></td>
+            <td class="right line-total">£0.00</td>
+          </tr>
+          <tr>
+            <td>Kid(s) under 5</td>
+            <td class="price">£0</td>
+            <td class="qty"><input type="number" min="0" step="1" value="0" data-price="0"></td>
+            <td class="right line-total">£0.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th colspan="3" class="right">Total to transfer</th>
+            <th class="right grand" id="grandTotal">£0.00</th>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="bank" aria-label="Bank account details">
+        <h4>Payment details</h4>
+        <p><strong>SUPER SUPPER LTD</strong></p>
+        <p class="muted">Sort code: <strong>23-11-85</strong> · Account: <strong>72901337</strong></p>
+        <p class="muted">Reference: <strong>SS 050826</strong></p>
+      </div>
+
+      <div class="actions">
+        <button id="copyBtn">Copy total to clipboard</button>
+        <button class="ghost" id="resetBtn">Reset quantities</button>
+      </div>
+
+    </main>
+  </div>
 
   <script>
     const inputs = document.querySelectorAll('input[type=number]');
     const lineTotals = document.querySelectorAll('.line-total');
     const grand = document.getElementById('grandTotal');
+    const copyBtn = document.getElementById('copyBtn');
 
     function formatCurrency(n){ return '£' + n.toFixed(2); }
 
@@ -84,6 +150,7 @@
         sum += line;
       });
       grand.textContent = formatCurrency(sum);
+      return sum;
     }
 
     inputs.forEach(inp => inp.addEventListener('input', recalc));
@@ -92,7 +159,19 @@
       recalc();
     });
 
-    // initial calc
+    copyBtn.addEventListener('click', async () => {
+      const total = recalc();
+      const text = `Total to transfer: £${total.toFixed(2)} (Ref: SS 050826)`;
+      try{
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(()=>copyBtn.textContent = 'Copy total to clipboard',1600);
+      }catch(e){
+        alert(text);
+      }
+    });
+
+    // initialise
     recalc();
   </script>
 </body>
